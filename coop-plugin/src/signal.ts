@@ -36,7 +36,7 @@ export function createSentinelSignal(
     displayName: 'Sentinel Rare Class Affinity',
     description:
       'Scores a conversation for rare harmful patterns, such as grooming, by comparing it with the example banks loaded into the organization’s Sentinel API. ' +
-      'Earlier messages in the thread are scored together with the current one. Returns a score from 0 to 1; a higher score means the conversation is more similar to the harmful examples.',
+      'Earlier messages in the thread are scored together with the current one. Returns a score from -1 to 1: a positive score means some messages resemble the harmful examples, and a negative score means more than half of the scored messages do.',
     docsUrl: DOCS_URL,
     recommendedThresholds: null,
     supportedLanguages: 'ALL',

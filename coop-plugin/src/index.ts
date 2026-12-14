@@ -24,6 +24,9 @@ export const manifest: IntegrationManifest = {
   description:
     'Scores conversations for rare harmful patterns, such as grooming, against the example banks loaded into a self-hosted Sentinel API.',
   docsUrl: DOCS_URL,
+  // Paths are relative to the package root.
+  logoPath: 'assets/logo.png',
+  logoWithBackgroundPath: 'assets/logo-with-background.png',
   requiresConfig: true,
   configurationFields: [
     {
@@ -56,6 +59,7 @@ export const manifest: IntegrationManifest = {
       label: 'Top K',
       required: false,
       inputType: 'text',
+      placeholder: '5',
       description: `Nearest examples in each bank used to score a message, from 1 to ${MAX_TOP_K}. Blank uses the Sentinel API default (5 unless SENTINEL_DEFAULT_TOP_K is set).`,
     },
     {
@@ -63,6 +67,7 @@ export const manifest: IntegrationManifest = {
       label: 'Minimum score to consider',
       required: false,
       inputType: 'text',
+      placeholder: '0.1',
       description:
         'Message scores below this value (0 to 1) count as 0. Blank uses the Sentinel API default (0.1 unless SENTINEL_DEFAULT_MIN_SCORE is set).',
     },

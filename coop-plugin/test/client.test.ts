@@ -62,7 +62,21 @@ describe('makeSentinelClient', () => {
     expect(JSON.parse(String(init.body))).toEqual({ texts: ['a'] });
   });
 
-  it.each([1.5, -0.1, 'high', null])(
+  it.each([-1, -0.6569, 0, 0.0764, 1])(
+    'returns the score unchanged: %d',
+    async (score) => {
+      const fetchImpl = vi.fn(async () =>
+        jsonResponse({ rare_class_affinity_score: score }),
+      );
+      await expect(
+        makeSentinelClient('http://sentinel:8000', fetchImpl).score({
+          texts: ['a'],
+        }),
+      ).resolves.toBe(score);
+    },
+  );
+
+  it.each([1.5, -1.5, 'high', null])(
     'rejects an invalid score: %j',
     async (score) => {
       const fetchImpl = vi.fn(async () =>

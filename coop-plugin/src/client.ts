@@ -33,7 +33,7 @@ export class SentinelApiError extends Error {
 }
 
 export type SentinelClient = {
-  /** Scores texts together and returns the rare class affinity score (0 to 1). */
+  /** Scores texts together and returns the rare class affinity score (-1 to 1). */
   score(request: ScoreRequest): Promise<number>;
   health(): Promise<HealthResponse>;
 };
@@ -119,7 +119,7 @@ export function makeSentinelClient(
       if (
         typeof score !== 'number' ||
         !Number.isFinite(score) ||
-        score < 0 ||
+        score < -1 ||
         score > 1
       ) {
         throw new SentinelApiError(

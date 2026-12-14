@@ -2,6 +2,7 @@ import {
   assertModelCardHasRequiredSections,
   isCoopIntegrationPlugin,
 } from '@roostorg/coop-types';
+import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 import plugin, { manifest } from '../src/index.js';
@@ -39,5 +40,16 @@ describe('plugin', () => {
       with: { type: 'json' },
     });
     expect(manifest.version).toBe(pkg.version);
+  });
+
+  it('ships the logo files the manifest names', async () => {
+    const { default: pkg } = await import('../package.json', {
+      with: { type: 'json' },
+    });
+    for (const logo of [manifest.logoPath, manifest.logoWithBackgroundPath]) {
+      expect(logo).toBeDefined();
+      expect(existsSync(new URL(`../${logo}`, import.meta.url))).toBe(true);
+      expect(pkg.files).toContain(String(logo).split('/')[0]);
+    }
   });
 });

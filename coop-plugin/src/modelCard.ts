@@ -57,7 +57,7 @@ export const MODEL_CARD: ModelCard = {
         {
           label: 'Known Limitations',
           value:
-            'Quality is limited by the encoder and by the size and diversity of the banks; small or unrepresentative banks produce less reliable scores. Sentinel scores text only. Its default aggregation requires at least 5 messages, so single messages and threads with fewer than 5 messages score 0.',
+            'Quality is limited by the encoder and by the size and diversity of the banks; small or unrepresentative banks produce less reliable scores. Sentinel scores text only. Its default aggregation requires at least 5 messages, so single messages and threads with fewer than 5 messages score 0. Skewness ranges from -1 to 1 and generally rises while fewer than half of the scored messages resemble the positive bank; it turns negative when more than half do, and it is near 0 when all scored messages have similar scores. Identical messages in one request count once.',
         },
       ],
     },
