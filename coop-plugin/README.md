@@ -167,19 +167,24 @@ only when those two folders are the same. For example:
 
 ## Releasing
 
-Releases are published to npm from GitHub Actions when a `coop-plugin-v*` tag
-is pushed (see `.github/workflows/publish-coop-plugin.yml`).
+Releases after the first are published to npm from GitHub Actions when a
+`coop-plugin-v*` tag is pushed (see `.github/workflows/publish-coop-plugin.yml`).
+
+**First release.** npm accepts a trusted publisher only for a package that
+already exists, so version 0.1.0 is published once by hand: a member of the
+`umass-rescue` npm organization with two-factor authentication runs
+`npm publish --access public` in this folder. The trusted publisher for this
+repository, workflow and the `npm-publish` environment is then added in the
+package's npm settings. No `coop-plugin-v0.1.0` tag is pushed: the workflow
+would try to publish 0.1.0 again, and npm rejects a version that already
+exists.
+
+**Later releases:**
 
 1. Set the same new version in `version` in `package.json` and
    `manifest.version` in `src/index.ts`. A test checks that they match.
-2. Merge to `main`, then tag that commit:
-   `git tag coop-plugin-v0.1.0 && git push origin coop-plugin-v0.1.0`.
-
-npm accepts a trusted publisher only for a package that already exists. The
-first version is therefore published once by hand, by a member of the
-`umass-rescue` npm organization with two-factor authentication, using
-`npm publish --access public` in this folder. After that, the trusted publisher
-for this repository and workflow is added in the package's npm settings.
+2. Merge to `main`, then tag that commit with the new version, for example:
+   `git tag coop-plugin-v0.1.1 && git push origin coop-plugin-v0.1.1`.
 
 ## License
 
