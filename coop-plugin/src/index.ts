@@ -22,7 +22,7 @@ export const manifest: IntegrationManifest = {
   name: 'Sentinel',
   version: '0.1.0',
   description:
-    'Scores conversations for rare harmful patterns, such as grooming, against example banks you load into a self-hosted Sentinel API.',
+    'Scores conversations for rare harmful patterns, such as grooming, against the example banks loaded into a self-hosted Sentinel API.',
   docsUrl: DOCS_URL,
   requiresConfig: true,
   configurationFields: [
@@ -49,7 +49,7 @@ export const manifest: IntegrationManifest = {
       required: false,
       inputType: 'text',
       description:
-        'Only score earlier messages posted within this many minutes of the current one. Blank applies no window beyond Coop’s own limits.',
+        'Only score earlier messages posted within this many minutes of the current one. When blank, only Coop’s thread limits apply.',
     },
     {
       key: 'topK',

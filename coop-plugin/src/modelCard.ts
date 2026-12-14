@@ -13,7 +13,7 @@ export const MODEL_CARD: ModelCard = {
         {
           label: 'Data Sources',
           value:
-            'Sentinel scores content against sentence-transformer embeddings of example banks that you curate and load: a "positive" bank of rare or harmful examples and a "negative" bank of common, normal examples. No pretrained banks ship with this plugin, so result quality depends on the banks you load.',
+            'Sentinel scores content against sentence-transformer embeddings of example banks that each deployment curates and loads: a "positive" bank of rare or harmful examples and a "negative" bank of common, normal examples. No pretrained banks ship with this plugin, so result quality depends on the loaded banks.',
         },
       ],
     },
@@ -24,7 +24,7 @@ export const MODEL_CARD: ModelCard = {
         {
           label: 'Policies',
           value:
-            'No fixed taxonomy. Sentinel is a general-purpose contrastive scorer: the "rare class" it detects is defined by the positive and negative banks you load (for example, grooming language or a specific harassment pattern).',
+            'No fixed taxonomy. Sentinel is a general-purpose contrastive scorer: the "rare class" it detects is defined by the loaded positive and negative banks (for example, grooming language or a specific harassment pattern).',
         },
       ],
     },
@@ -46,7 +46,7 @@ export const MODEL_CARD: ModelCard = {
         {
           label: 'Benchmarks',
           value:
-            'Depends on the banks and sentence-transformer encoder you configure; there are no standard benchmark numbers for arbitrary banks. Evaluate against your own labeled data before using this signal in enforcement rules.',
+            'Depends on the configured banks and sentence-transformer encoder; no standard benchmark applies to arbitrary banks. Evaluate the signal against labeled data from the deployment before using it in enforcement rules.',
         },
       ],
     },
@@ -57,7 +57,7 @@ export const MODEL_CARD: ModelCard = {
         {
           label: 'Known Limitations',
           value:
-            'Quality is bounded by the encoder and by the size and diversity of your banks; small or unrepresentative banks give noisy scores. Sentinel scores text only. Its default aggregation needs at least 5 messages, so single messages and short threads score 0.',
+            'Quality is limited by the encoder and by the size and diversity of the banks; small or unrepresentative banks produce less reliable scores. Sentinel scores text only. Its default aggregation requires at least 5 messages, so single messages and threads with fewer than 5 messages score 0.',
         },
       ],
     },

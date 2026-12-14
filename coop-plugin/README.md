@@ -1,20 +1,22 @@
 # Sentinel plugin for Coop
 
 A [Coop](https://github.com/roostorg/coop) integration plugin that adds a
-**Sentinel Rare Class Affinity** signal to Coop's rule builder. The signal
-sends a conversation to a self-hosted [Sentinel API](https://github.com/UMass-Rescue/sentinel-api/blob/main/README.md), which
-returns a score from 0 to 1 for how closely the conversation matches a rare
-harmful pattern, such as grooming.
+**Sentinel Rare Class Affinity** signal to Coop's rule builder. For each
+evaluated message, the signal sends that message and the earlier messages in
+its thread to a self-hosted [Sentinel API](https://github.com/UMass-Rescue/sentinel-api/blob/main/README.md). The API returns a score from
+0 to 1; a higher score means the conversation is more similar to examples of a
+rare harmful pattern, such as grooming, than to examples of normal
+conversation.
 
 Sentinel, from [Roblox/sentinel](https://github.com/Roblox/sentinel), compares
-text with two example banks that each deployment curates: a **positive** bank of rare,
-harmful examples and a **negative** bank of common, normal ones. These patterns
-usually show across several messages, so the signal scores the message being
-evaluated together with the earlier messages in its thread.
+text with two example banks that each deployment curates: a **positive** bank
+of rare, harmful examples and a **negative** bank of common, normal examples.
+Such patterns typically span several messages, which is why the signal scores
+a message together with the earlier messages in its thread.
 
-Trust and safety teams running Coop use it to flag or route conversations that
-look like their positive bank. It runs inside Coop's server, and each Coop
-organization points it at its own Sentinel API.
+Trust and safety teams that run Coop use the signal in rules to flag or route
+conversations that resemble their positive bank. The plugin runs inside Coop's
+server, and each Coop organization configures the URL of its own Sentinel API.
 
 ```mermaid
 flowchart LR
@@ -24,14 +26,14 @@ flowchart LR
   B --> D[Rule compares score with its threshold]
 ```
 
-## Requirements
+## Prerequisites
 
 - A Coop deployment that supports plugin evaluation context
   (`@roostorg/coop-types` 3.0.0 or later), running on Node.js 22.12 or later.
-- A running Sentinel API with banks loaded, reachable from Coop's server. See
-  the [Sentinel API README](https://github.com/UMass-Rescue/sentinel-api/blob/main/README.md) to build and run it.
-- Items whose message text is in a string field, with the item type's
-  **Thread** field role set so Coop can find earlier messages.
+- A running Sentinel API with banks loaded, reachable from Coop's server. The
+  [Sentinel API README](https://github.com/UMass-Rescue/sentinel-api/blob/main/README.md) describes how to build and run it.
+- An item type that stores the message text in a string field and has its
+  **Thread** field role set. Coop uses that role to find earlier messages.
 
 ## Install and enable
 
@@ -62,14 +64,14 @@ flowchart LR
 
 ## Configure
 
-On Coop's Integrations page, open **Sentinel** and fill in the form. Each
-organization has its own settings.
+On Coop's Integrations page, open **Sentinel** and enter the settings below.
+Each organization has its own settings.
 
 | Setting                   | Required | Allowed values | If blank                                                                        |
 | ------------------------- | -------- | -------------- | ------------------------------------------------------------------------------- |
 | Sentinel API URL          | Yes      | http(s) URL    | The signal is disabled                                                          |
 | Earlier messages to score | No       | 0 to 50        | 50; 0 scores only the current message                                           |
-| Thread window (minutes)   | No       | Above 0        | No window; Coop's own limits apply (see below)                                  |
+| Thread window (minutes)   | No       | Greater than 0 | No window; only Coop's thread limits apply (see How scoring works)              |
 | Top K                     | No       | 1 to 100       | The Sentinel API default: 5, unless the API sets `SENTINEL_DEFAULT_TOP_K`       |
 | Minimum score to consider | No       | 0 to 1         | The Sentinel API default: 0.1, unless the API sets `SENTINEL_DEFAULT_MIN_SCORE` |
 
@@ -79,11 +81,11 @@ API responds to `GET /health`, and the API has banks loaded.
 ## How scoring works
 
 - Coop passes up to 50 earlier messages in the thread, oldest first, from the
-  90 days before the current message. Coop keeps stored messages for 30 days,
-  so in practice no earlier message is older than 30 days. The plugin drops
-  messages outside the thread window, keeps the most recent ones up to the
-  organization's limit, and sends them with the current message to
-  `POST /score`.
+  90 days before the current message. Coop's item store keeps messages for 30
+  days by default, so with that default no earlier message is older than 30
+  days. The plugin drops messages outside the thread window, keeps the most
+  recent messages up to the **Earlier messages to score** setting, and sends
+  them with the current message to `POST /score`.
 - Earlier messages are read from the same field the rule scores. Coop versions
   before `@roostorg/coop-types` 3.1.0 do not name that field, so the plugin
   reads the field named `text`. On those versions, item types that keep the
@@ -91,8 +93,9 @@ API responds to `GET /health`, and the API has banks loaded.
 - The thread window is measured from the current message's **Created At**
   field. When the current message has none, it is measured from the newest
   earlier message that has one. Earlier messages without that field are kept.
-- Sentinel's default aggregation needs at least 5 messages, so a single message
-  or a short thread scores 0.
+- The Sentinel API combines per-message scores with skewness, which requires
+  at least 5 texts (`SENTINEL_DEFAULT_MIN_SIZE_OF_SCORES`). A request with
+  fewer texts, such as a single message or a short thread, returns a score of 0.
 - When the API cannot be reached, or returns status 429, 502, 503 or 504, the
   plugin retries once within a 10-second limit. When the retry also fails, Coop
   marks the condition as errored for that evaluation and does not retry it.
@@ -100,8 +103,8 @@ API responds to `GET /health`, and the API has banks loaded.
 ## Security and privacy
 
 - Message text from the thread is sent to the Sentinel API URL that each
-  organization configures. That URL should be on a network the deployment
-  controls, preferably over `https://`.
+  organization configures. Use an `https://` URL on a network that the
+  deployment controls.
 - Organization admins choose the URL, and Coop's server makes the request.
   Coop does not restrict where plugins connect, so enable this plugin only
   where organization admins are trusted, or restrict the server's outbound
@@ -132,8 +135,9 @@ npm run smoke-test
 The script writes six synthetic bank texts to `../data/smoke-test`, builds a
 bank from them, scores a six-message thread, and prints
 `PASS: scored 6 texts, rare_class_affinity_score=…`. It exits with a nonzero
-status on any failure. The API runs as its own `sentinel` user, so on Linux the `data` folder
-must be writable by that user (for example, `chmod a+rwx data`).
+status on any failure. The API container runs as the `sentinel` user, so on
+Linux the `data` folder must be writable by that user (for example,
+`chmod a+rwx data`).
 
 Cleanup: `docker stop sentinel-api`, then move `data/smoke-test` to the Trash.
 
@@ -148,9 +152,10 @@ npm run build
 ```
 
 To load a local build in Coop, set the `package` entry in Coop's integrations
-config to the absolute path of this folder. Coop resolves a relative path from
-the config file in one place and from the server's working directory in
-another, so a relative path works only when the two match. For example:
+config to the absolute path of this folder. Coop resolves a relative path
+from the config file's folder when it registers the integration, and from the
+server's working directory when it loads the signals, so a relative path works
+only when those two folders are the same. For example:
 
 ```json
 {
