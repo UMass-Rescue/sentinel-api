@@ -11,8 +11,8 @@ def test_score_request_requires_at_least_one_text():
 
 def test_score_request_defaults():
     request = ScoreRequest(texts=["hi"])
-    assert request.top_k == 5
-    assert request.min_score_to_consider == 0.1
+    assert request.top_k is None
+    assert request.min_score_to_consider is None
 
 
 @pytest.mark.parametrize("top_k", [0, -1, 101])

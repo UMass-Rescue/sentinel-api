@@ -70,8 +70,12 @@ async def score_text(
     LOG.info(f"Scoring {len(request.texts)} text samples")
 
     # Use request parameters or fall back to defaults
-    top_k = request.top_k or settings.default_top_k
-    min_score = request.min_score_to_consider or settings.default_min_score
+    top_k = request.top_k if request.top_k is not None else settings.default_top_k
+    min_score = (
+        request.min_score_to_consider
+        if request.min_score_to_consider is not None
+        else settings.default_min_score
+    )
 
     # Import skewness with configurable min_size_of_scores
     from sentinel.score_formulae import skewness

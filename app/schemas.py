@@ -32,14 +32,14 @@ class ScoreRequest(BaseModel):
         min_length=1,
     )
     top_k: Optional[int] = Field(
-        default=5,
-        description="Number of nearest neighbors to consider for scoring",
+        default=None,
+        description="Number of nearest neighbors to consider for scoring; omitted uses SENTINEL_DEFAULT_TOP_K",
         ge=1,
         le=100,
     )
     min_score_to_consider: Optional[float] = Field(
-        default=0.1,
-        description="Threshold below which individual scores are set to 0",
+        default=None,
+        description="Threshold below which individual scores are set to 0; omitted uses SENTINEL_DEFAULT_MIN_SCORE",
         ge=0.0,
         le=1.0,
     )
