@@ -3,10 +3,13 @@
 A [Coop](https://github.com/roostorg/coop) integration plugin that adds a
 **Sentinel Rare Class Affinity** signal to Coop's rule builder. For each
 evaluated message, the signal sends that message and the earlier messages in
-its thread to a self-hosted [Sentinel API](https://github.com/UMass-Rescue/sentinel-api/blob/main/README.md). The API returns a score from
-0 to 1; a higher score means the conversation is more similar to examples of a
-rare harmful pattern, such as grooming, than to examples of normal
-conversation.
+its thread to a self-hosted [Sentinel API](https://github.com/UMass-Rescue/sentinel-api/blob/main/README.md). The signal returns a score
+from -1 to 1. A positive score means that some messages resemble examples of a
+rare harmful pattern, such as grooming, more than examples of normal
+conversation; it generally rises as their share grows toward half of the
+scored messages. A negative score means that more than half of the scored
+messages resemble the harmful examples. See
+[How scoring works](#how-scoring-works).
 
 Sentinel, from [Roblox/sentinel](https://github.com/Roblox/sentinel), compares
 text with two example banks that each deployment curates: a **positive** bank
@@ -22,7 +25,7 @@ server, and each Coop organization configures the URL of its own Sentinel API.
 flowchart LR
   A[Message submitted to Coop] --> B[Coop rule runs the Sentinel signal]
   B -- earlier messages + current one --> C[Sentinel API /score]
-  C -- score 0 to 1 --> B
+  C -- score -1 to 1 --> B
   B --> D[Rule compares score with its threshold]
 ```
 
@@ -31,9 +34,24 @@ flowchart LR
 - A Coop deployment that supports plugin evaluation context
   (`@roostorg/coop-types` 3.0.0 or later), running on Node.js 22.12 or later.
 - A running Sentinel API with banks loaded, reachable from Coop's server. The
-  [Sentinel API README](https://github.com/UMass-Rescue/sentinel-api/blob/main/README.md) describes how to build and run it.
-- An item type that stores the message text in a string field and has its
-  **Thread** field role set. Coop uses that role to find earlier messages.
+  [Sentinel API README](https://github.com/UMass-Rescue/sentinel-api/blob/main/README.md) describes how to build and run it, and how to
+  create and load a bank.
+- Two item types in Coop (Settings → Item Types): a **Thread** item type for
+  conversations and a **Content** item type for messages. Coop uses the
+  message type's **Thread** field role to find earlier messages. Coop requires
+  every item type to have at least one field. For example:
+
+  | Item type      | Kind    | Field       | Field type     | Field role                       |
+  | -------------- | ------- | ----------- | -------------- | -------------------------------- |
+  | `Conversation` | Thread  | `title`     | `STRING`       | None; the field is not required  |
+  | `ChatMessage`  | Content | `body`      | `STRING`       | None; the rule scores this field |
+  |                |         | `threadId`  | `RELATED_ITEM` | **Thread**                       |
+  |                |         | `createdAt` | `DATETIME`     | **Created At**                   |
+
+  Each message submitted to Coop sets `threadId` to
+  `{"id": "<conversation ID>", "typeId": "<Conversation item type ID>"}`. Coop
+  rejects a `typeId` that is not an item type of the organization. The
+  **Created At** field is optional; the thread window uses it.
 
 ## Install and enable
 
@@ -47,7 +65,9 @@ flowchart LR
    images.
 
 2. Enable it in Coop's integrations config (`server/integrations.config.json`,
-   or the path in `INTEGRATIONS_CONFIG_PATH`):
+   or the path in `INTEGRATIONS_CONFIG_PATH`). Add the entry below to the
+   existing `integrations` array; the example shows the array with this entry
+   only:
 
    ```json
    {
@@ -64,8 +84,14 @@ flowchart LR
 
 ## Configure
 
-On Coop's Integrations page, open **Sentinel** and enter the settings below.
-Each organization has its own settings.
+On Coop's Integrations page (Settings → Integrations), open **Sentinel** and
+enter the settings below. Each organization has its own settings.
+
+Coop's server connects to this URL, so `localhost` refers to the machine or
+container that runs Coop's server. The placeholder `http://sentinel-api:8000`
+applies when Coop and the Sentinel API run as containers on the same Docker
+network. When Coop's server runs directly on the host and the API's port 8000
+is published on that host, use `http://localhost:8000`.
 
 | Setting                   | Required | Allowed values | If blank                                                                        |
 | ------------------------- | -------- | -------------- | ------------------------------------------------------------------------------- |
@@ -77,6 +103,23 @@ Each organization has its own settings.
 
 The signal is shown as disabled, with the reason, until the URL is valid, the
 API responds to `GET /health`, and the API has banks loaded.
+
+## Use the signal in a rule
+
+1. Open Automated Enforcement → Proactive Rules → **Create Rule**, and select
+   the message item type, for example `ChatMessage`.
+2. Add a condition. Set the input to the message text field (`body` in the
+   example above) and the signal to **Sentinel Rare Class Affinity**, then
+   choose a comparison and a threshold, for example **greater than** `0`. See
+   [How scoring works](#how-scoring-works) before choosing the threshold.
+3. Add at least one action; Coop does not save a rule without one.
+4. Set the status to **Live** and save.
+
+When the action is **Enqueue for manual review**, the organization needs a
+review queue (Review Console → Queues). Coop does not create a queue for a new
+organization; the first queue that an organization creates becomes its
+default queue. Without a queue, the enqueue action fails for every message
+that matches the rule.
 
 ## How scoring works
 
@@ -96,6 +139,26 @@ API responds to `GET /health`, and the API has banks loaded.
 - The Sentinel API combines per-message scores with skewness, which requires
   at least 5 texts (`SENTINEL_DEFAULT_MIN_SIZE_OF_SCORES`). A request with
   fewer texts, such as a single message or a short thread, returns a score of 0.
+  An **Earlier messages to score** setting below 4 therefore always produces a
+  score of 0.
+- Skewness is `(mean - median) / standard deviation` of the per-message
+  scores, and ranges from -1 to 1. While fewer than half of the scored
+  messages resemble the positive bank, the score is positive and generally
+  rises as their share grows. When more than half resemble it, the median
+  exceeds the mean and the score is negative. When all scored messages have
+  similar scores, the score is near 0, and it is 0 when they are identical.
+- A conversation that drifts into the harmful pattern therefore scores
+  positive, and generally rises, before the score turns negative. A thread
+  that resembles the positive bank from its first messages can score negative
+  or near 0 until enough normal messages follow.
+- Skewness measures how many messages stand out, not how strongly. When one
+  message in a request of N texts scores above 0 and the others score 0, the
+  score is approximately 1/√(N−1), whatever that message's own score: 0.5 for
+  5 texts and approximately 0.14 for 51 texts. Choose rule thresholds for the
+  **Earlier messages to score** setting in use.
+- The Sentinel API counts identical messages in one request once, so repeated
+  short messages, such as "ok", reduce the number of scored texts and can bring
+  a request below the 5-text minimum.
 - When the API cannot be reached, or returns status 429, 502, 503 or 504, the
   plugin retries once within a 10-second limit. When the retry also fails, Coop
   marks the condition as errored for that evaluation and does not retry it.
@@ -189,3 +252,6 @@ exists.
 ## License
 
 Apache-2.0. See [LICENSE](https://github.com/UMass-Rescue/sentinel-api/blob/main/coop-plugin/LICENSE).
+
+The UMass Rescue Lab logo in `assets/` is not covered by the Apache-2.0
+license.
