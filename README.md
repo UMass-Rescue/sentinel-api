@@ -26,6 +26,12 @@ docker run --rm -p 8000:8000 sentinel-api
 curl http://localhost:8000/health
 ```
 
+## Using it from Coop
+
+[`coop-plugin/`](coop-plugin/README.md) is a [Coop](https://github.com/roostorg/coop) integration plugin,
+published to npm as `@umass-rescue/coop-integration-sentinel`. It adds a signal that scores conversations
+in Coop rules by calling this API. See its README to install and configure it.
+
 ## Configuration
 
 Runtime settings are read from environment variables with the `SENTINEL_` prefix (see `app/config.py`).

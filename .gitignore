@@ -1,3 +1,6 @@
 __pycache__/
 *.pyc
 .pytest_cache/
+
+# Local bank data (smoke tests, mounted into the container).
+data/
