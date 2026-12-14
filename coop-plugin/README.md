@@ -2,7 +2,7 @@
 
 A [Coop](https://github.com/roostorg/coop) integration plugin that adds a
 **Sentinel Rare Class Affinity** signal to Coop's rule builder. The signal
-sends a conversation to a self-hosted [Sentinel API](../README.md), which
+sends a conversation to a self-hosted [Sentinel API](https://github.com/UMass-Rescue/sentinel-api/blob/main/README.md), which
 returns a score from 0 to 1 for how closely the conversation matches a rare
 harmful pattern, such as grooming.
 
@@ -29,7 +29,7 @@ flowchart LR
 - A Coop deployment that supports plugin evaluation context
   (`@roostorg/coop-types` 3.0.0 or later), running on Node.js 22.12 or later.
 - A running Sentinel API with banks loaded, reachable from Coop's server. See
-  the [Sentinel API README](../README.md) to build and run it.
+  the [Sentinel API README](https://github.com/UMass-Rescue/sentinel-api/blob/main/README.md) to build and run it.
 - Items whose message text is in a string field, with the item type's
   **Thread** field role set so Coop can find earlier messages.
 
@@ -178,4 +178,4 @@ for this repository and workflow is added in the package's npm settings.
 
 ## License
 
-Apache-2.0. See [LICENSE](LICENSE).
+Apache-2.0. See [LICENSE](https://github.com/UMass-Rescue/sentinel-api/blob/main/coop-plugin/LICENSE).
