@@ -58,7 +58,7 @@ flowchart LR
 1. From the Coop repository root, add the package to the server:
 
    ```bash
-   pnpm --filter server add @umass-rescue/coop-integration-sentinel
+   pnpm --filter server add @rescuelab/coop-integration-sentinel
    ```
 
    For container deployments, add it before building the server and worker
@@ -73,7 +73,7 @@ flowchart LR
    {
      "integrations": [
        {
-         "package": "@umass-rescue/coop-integration-sentinel",
+         "package": "@rescuelab/coop-integration-sentinel",
          "enabled": true
        }
      ]
@@ -235,7 +235,7 @@ Releases after the first are published to npm from GitHub Actions when a
 
 **First release.** npm accepts a trusted publisher only for a package that
 already exists, so version 0.1.0 is published once by hand: a member of the
-`umass-rescue` npm organization with two-factor authentication runs
+`rescuelab` npm organization with two-factor authentication runs
 `npm publish --access public` in this folder. The trusted publisher for this
 repository, workflow and the `npm-publish` environment is then added in the
 package's npm settings. No `coop-plugin-v0.1.0` tag is pushed: the workflow

@@ -1,5 +1,5 @@
 {
-  "name": "@umass-rescue/coop-integration-sentinel",
+  "name": "@rescuelab/coop-integration-sentinel",
   "version": "0.1.0",
   "description": "Coop integration plugin that scores conversations for rare harmful patterns with a self-hosted Sentinel API.",
   "type": "module",

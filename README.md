@@ -59,7 +59,7 @@ The interactive API documentation at `http://localhost:8000/docs` lists every fi
 ## Coop plugin
 
 [`coop-plugin/`](coop-plugin/README.md) is a [Coop](https://github.com/roostorg/coop) integration plugin,
-published to npm as `@umass-rescue/coop-integration-sentinel`. It adds a signal to Coop rules that sends
+published to npm as `@rescuelab/coop-integration-sentinel`. It adds a signal to Coop rules that sends
 each evaluated message, with the earlier messages in its thread, to this API's `POST /score`. The
 [plugin README](coop-plugin/README.md) describes installation and configuration.
 
