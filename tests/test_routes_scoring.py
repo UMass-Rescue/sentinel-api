@@ -5,6 +5,7 @@ import pytest
 
 from app.dependencies import get_loaded_index
 from app.main import app as fastapi_app
+from app.routes import scoring
 
 
 @pytest.fixture
@@ -47,12 +48,21 @@ def test_score_passes_request_params_to_index(client, mock_index):
     assert kwargs["min_score_to_consider"] == 0.25
 
 
-def test_score_uses_schema_defaults_when_omitted(client, mock_index):
+def test_score_uses_configured_defaults_when_omitted(client, mock_index, monkeypatch):
+    monkeypatch.setattr(scoring.settings, "default_top_k", 7)
+    monkeypatch.setattr(scoring.settings, "default_min_score", 0.25)
     client.post("/score", json={"texts": ["hi"]})
 
     kwargs = mock_index.calculate_rare_class_affinity.call_args.kwargs
-    assert kwargs["top_k"] == 5
-    assert kwargs["min_score_to_consider"] == 0.1
+    assert kwargs["top_k"] == 7
+    assert kwargs["min_score_to_consider"] == 0.25
+
+
+def test_score_honors_a_min_score_of_zero(client, mock_index):
+    client.post("/score", json={"texts": ["hi"], "min_score_to_consider": 0})
+
+    kwargs = mock_index.calculate_rare_class_affinity.call_args.kwargs
+    assert kwargs["min_score_to_consider"] == 0
 
 
 def test_score_rejects_empty_texts(client, mock_index):
