@@ -129,10 +129,10 @@ that matches the rule.
   days. The plugin drops messages outside the thread window, keeps the most
   recent messages up to the **Earlier messages to score** setting, and sends
   them with the current message to `POST /score`.
-- Earlier messages are read from the same field the rule scores. Coop versions
-  before `@roostorg/coop-types` 3.1.0 do not name that field, so the plugin
-  reads the field named `text`. On those versions, item types that keep the
-  message in another field are scored on the current message alone.
+- Earlier messages are read from the same field the rule scores.
+  `@roostorg/coop-types` versions before 3.1.0 do not name that field, so the
+  plugin reads the field named `text`. On those versions, item types that keep
+  the message in another field are scored on the current message alone.
 - The thread window is measured from the current message's **Created At**
   field. When the current message has none, it is measured from the newest
   earlier message that has one. Earlier messages without that field are kept.
@@ -232,6 +232,8 @@ only when those two folders are the same. For example:
 
 Releases after the first are published to npm from GitHub Actions when a
 `coop-plugin-v*` tag is pushed (see `.github/workflows/publish-coop-plugin.yml`).
+The workflow stops without publishing when the tag does not match the version
+in `package.json` or when the tagged commit is not on `main`.
 
 **First release.** npm accepts a trusted publisher only for a package that
 already exists, so version 0.1.0 is published once by hand: a member of the

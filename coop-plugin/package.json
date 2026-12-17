@@ -50,7 +50,7 @@
     "access": "public"
   },
   "peerDependencies": {
-    "@roostorg/coop-types": ">=3.0.0"
+    "@roostorg/coop-types": "^3.0.0"
   },
   "devDependencies": {
     "@roostorg/coop-types": "^3.0.0",
