@@ -235,21 +235,54 @@ Releases after the first are published to npm from GitHub Actions when a
 The workflow stops without publishing when the tag does not match the version
 in `package.json` or when the tagged commit is not on `main`.
 
+A tag ruleset limits creating, updating and deleting `coop-plugin-v*` tags to
+repository admins. The `npm-publish` environment accepts only `coop-plugin-v*`
+tags, and each run waits for a required reviewer of that environment to
+approve it.
+
 **First release.** npm accepts a trusted publisher only for a package that
-already exists, so version 0.1.0 is published once by hand: a member of the
-`rescuelab` npm organization with two-factor authentication runs
-`npm publish --access public` in this folder. The trusted publisher for this
-repository, workflow and the `npm-publish` environment is then added in the
-package's npm settings. No `coop-plugin-v0.1.0` tag is pushed: the workflow
-would try to publish 0.1.0 again, and npm rejects a version that already
-exists.
+already exists, so version 0.1.0 was published once by hand: a member of the
+`rescuelab` npm organization with two-factor authentication ran
+`npm publish --access public` in this folder. Do not create a
+`coop-plugin-v0.1.0` tag: the workflow would try to publish 0.1.0 again, and
+npm rejects a version that already exists.
+
+**Trusted publisher.** The workflow publishes through an npm trusted publisher
+configuration. npm expires a new configuration when no workflow publish
+validates it within 2 days of its creation, and an expired configuration
+cannot be used or edited. The configuration is therefore created during a
+release, with these values in the package's npm settings under
+**Trusted Publisher**:
+
+| Field                | Value                                             |
+| -------------------- | ------------------------------------------------- |
+| Publisher            | GitHub Actions                                    |
+| Organization or user | `UMass-Rescue`                                    |
+| Repository           | `sentinel-api`                                    |
+| Workflow filename    | `publish-coop-plugin.yml`                         |
+| Environment name     | `npm-publish`                                     |
+| Allowed actions      | `npm publish` allowed; `npm dist-tag` not allowed |
 
 **Later releases:**
 
 1. Set the same new version in `version` in `package.json` and
    `manifest.version` in `src/index.ts`. A test checks that they match.
-2. Merge to `main`, then tag that commit with the new version, for example:
+2. Merge to `main`.
+3. Open the package's npm settings. When the trusted publisher was never
+   validated and its validation deadline has passed, delete it. When no
+   trusted publisher exists, create one with the values above. Complete steps
+   4 and 5 before the validation deadline that npm displays for a trusted
+   publisher pending validation.
+4. A repository admin tags the commit on `main` that sets the new version,
+   for example:
    `git tag coop-plugin-v0.1.1 && git push origin coop-plugin-v0.1.1`.
+5. A required reviewer of the `npm-publish` environment approves the
+   **Publish Coop plugin** run in the repository's **Actions** tab. When the
+   run fails, fix the cause and re-run it before the validation deadline;
+   after the deadline, repeat step 3.
+6. Confirm that `npm view @rescuelab/coop-integration-sentinel version` returns
+   the new version and that the trusted publisher no longer shows
+   **Pending validation**.
 
 ## License
 
